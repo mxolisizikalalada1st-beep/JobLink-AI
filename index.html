@@ -658,7 +658,7 @@ cvFieldIds.forEach(id => {
       const data = await response.json();
 
       if (!response.ok || !data.success) {
-        throw new Error(data.message || "CV generation failed.");
+        throw new Error(data.error || data.message || "CV generation failed.");
       }
 
       resultBox.textContent = data.cv || data.CV || "";
