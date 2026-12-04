@@ -197,8 +197,7 @@ footer{text-align:center;padding:28px 15px;color:#64748b;font-size:13px}
   <label for="letterSkills">Relevant experience and strengths</label>
   <textarea id="letterSkills" placeholder="Why are you suitable for this position?"></textarea>
   <button class="btn" onclick="makeLetter()">Create Cover Letter</button>
-  <div id="letterResult" class="result" hidden></div>
-  <div id="letterActions" hidden>
+  <div id="letterResult" class="result" hidden></div>  <div id="letterActions" hidden>
     <button class="btn green" onclick="copyText('letterOutput')">Copy Letter</button>
     <button class="btn gray" onclick="printDocument('letterOutput')">Print / Save as PDF</button>
   </div>
@@ -397,8 +396,7 @@ function loadApplications(){
     applications=saved?JSON.parse(saved):[];
     if(!Array.isArray(applications))applications=[];
   }catch(e){
-    applications=[];
-    alert("The tracker could not read saved applications in this browser.");
+    applications=[];    alert("The tracker could not read saved applications in this browser.");
   }
 }
 
@@ -597,8 +595,7 @@ cvFieldIds.forEach(id => {
     <label>Full name</label>
     <input name="name" required placeholder="Your full name" style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
 
-    <label>Target job title</label>
-    <input name="jobTitle" required placeholder="e.g. Professional Driver" style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
+    <label>Target job title</label>    <input name="jobTitle" required placeholder="e.g. Professional Driver" style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
 
     <label>Contact details</label>
     <input name="contact" required placeholder="Phone number and email" style="width:100%;padding:12px;margin:8px 0 15px;box-sizing:border-box;">
@@ -624,6 +621,10 @@ cvFieldIds.forEach(id => {
   </form>
   <p id="premiumCVStatus" role="status"></p>
   <div id="premiumCVResult" style="white-space:pre-wrap;overflow-wrap:anywhere;"></div>
+  <div id="premiumCVActions" hidden style="margin-top:14px;">
+    <button type="button" class="btn green" onclick="copyText('premiumCVOutput')">Copy Premium CV</button>
+    <button type="button" class="btn gray" onclick="printDocument('premiumCVOutput')">Print / Save as PDF</button>
+  </div>
 </section>
 
 <script>
@@ -642,6 +643,7 @@ cvFieldIds.forEach(id => {
     button.textContent = "Generating your CV...";
     status.textContent = "Please wait while our AI prepares your CV.";
     resultBox.textContent = "";
+    document.getElementById("premiumCVActions").hidden = true;
 
     const fields = Object.fromEntries(new FormData(form).entries());
 
@@ -661,11 +663,16 @@ cvFieldIds.forEach(id => {
         throw new Error(data.error || data.message || "CV generation failed.");
       }
 
-      resultBox.textContent = data.cv || data.CV || "";
-      if (!resultBox.textContent) {
+      const cvText = data.cv || data.CV || "";
+      if (typeof cvText !== "string" || !cvText.trim()) {
         throw new Error("The AI returned no CV text.");
       }
 
+      const output = document.createElement("div");
+      output.id = "premiumCVOutput";
+      output.textContent = cvText;
+      resultBox.replaceChildren(output);
+      document.getElementById("premiumCVActions").hidden = false;
       status.textContent = data.message || "Your Premium CV has been generated!";
     } catch (error) {
       status.textContent = "Sorry, we couldn't generate your CV: " + error.message;
