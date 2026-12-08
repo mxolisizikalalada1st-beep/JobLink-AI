@@ -63,6 +63,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-ra
 textarea{min-height:100px;resize:vertical}
 .result{background:#f3f6fc;padding:16px;border-radius:10px;margin-top:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .job-card,.app-card{border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin-top:12px}
+.job-card .btn{margin:5px 4px 5px 0}.result ul{padding-left:22px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
 .stat{background:#eef3ff;padding:12px 5px;border-radius:10px;text-align:center}
 .stat strong{display:block;font-size:23px;color:var(--blue)}
@@ -90,6 +91,7 @@ footer{text-align:center;padding:28px 15px;color:#64748b;font-size:13px}
   <div class="logo">JobLink AI</div>
   <nav>
     <a href="#jobs">Find Jobs</a>
+    <a href="#global-jobs">International Jobs</a>
     <a href="#cv">Build CV</a>
     <a href="#letter">Cover Letter</a>
     <a href="#tracker">My Applications</a>
@@ -170,6 +172,67 @@ footer{text-align:center;padding:28px 15px;color:#64748b;font-size:13px}
   <div class="result">
     <h3>Stay Safe When Applying</h3>
     <p>Legitimate government and municipal job applications should not require payment to secure a job or interview. Never pay a person who promises you an appointment. Verify vacancies through the official employer website before sharing personal information.</p>
+  </div>
+</section>
+
+
+<section id="global-jobs">
+  <h2>2. JobLink Global — International & Cruise Jobs</h2>
+  <p class="muted">Explore opportunities beyond South Africa, including cruise ships, hotels, resorts and international employers. JobLink links you to external career sites; vacancies, eligibility and closing dates are controlled by each employer.</p>
+
+  <div class="result">
+    <h3>Search international opportunities</h3>
+    <div class="grid">
+      <div>
+        <label for="globalKeyword">Job title or occupation</label>
+        <input id="globalKeyword" placeholder="e.g. chef, waiter, housekeeping">
+      </div>
+      <div>
+        <label for="globalLocation">Country or destination</label>
+        <input id="globalLocation" value="Worldwide" placeholder="e.g. USA, UK, Canada">
+      </div>
+    </div>
+    <button class="btn" type="button" onclick="searchGlobalJobs()">Search International Jobs</button>
+    <div id="globalJobResults" aria-live="polite"></div>
+  </div>
+
+  <h3>Featured international employers</h3>
+  <div class="grid">
+    <div class="job-card">
+      <h3>Disney Cruise Line</h3>
+      <p>Shipboard careers across food and beverage, hotel operations, entertainment, marine and technical teams. Current postings can include chef roles.</p>
+      <a class="btn" href="https://www.disneycareers.com/en/disney-cruise-line-shipboard-south-africa" target="_blank" rel="noopener noreferrer">South Africa opportunities</a>
+      <a class="btn gray" href="https://www.disneycareers.com/en/disney-cruise-line-shipboard-faq" target="_blank" rel="noopener noreferrer">Application requirements</a>
+      <p class="muted">Disney lists Gourmet Recruitment International as its approved South African recruitment partner for specified roles. Confirm the recruiter through Disney before proceeding.</p>
+    </div>
+    <div class="job-card">
+      <h3>MSC Cruises</h3>
+      <p>Explore onboard opportunities in hospitality, food and beverage, guest services, entertainment, deck and engine departments.</p>
+      <a class="btn" href="https://careers.msccruises.com/gb/en/msccruises/onboard-roles" target="_blank" rel="noopener noreferrer">MSC onboard careers</a>
+      <p class="muted">Apply through MSC's official careers portal and check the requirements for each role.</p>
+    </div>
+    <div class="job-card">
+      <h3>Disney Careers — Worldwide</h3>
+      <p>Search Disney opportunities across cruise, resort, entertainment and other business areas.</p>
+      <a class="btn" href="https://www.disneycareers.com/" target="_blank" rel="noopener noreferrer">Explore Disney careers</a>
+    </div>
+    <div class="job-card">
+      <h3>MSC Cruises — All careers</h3>
+      <p>Browse shipboard and shoreside opportunities with MSC Cruises.</p>
+      <a class="btn" href="https://careers.msccruises.com/" target="_blank" rel="noopener noreferrer">Explore MSC careers</a>
+    </div>
+  </div>
+
+  <div class="result">
+    <h3>Important: protect yourself from recruitment scams</h3>
+    <ul>
+      <li>Never pay someone who promises you a job, interview or guaranteed visa.</li>
+      <li>Use the employer's official careers website or a recruiter the employer confirms is authorised.</li>
+      <li>Check passport, experience, medical, background-check and visa requirements before applying. Requirements differ by role and country.</li>
+      <li>A job advert does not automatically mean visa sponsorship is available. Confirm this directly with the employer.</li>
+      <li>Keep copies of applications and verify any offer using the employer's official contact details.</li>
+    </ul>
+    <p class="muted">JobLink Global is a curated directory of application routes, not an employer or immigration service. We do not guarantee vacancies, employment, work permits or visas.</p>
   </div>
 </section>
 
@@ -276,6 +339,35 @@ function searchJobs(){
     link.target="_blank";
     link.rel="noopener noreferrer";
     link.textContent="Search here";
+    card.append(title,document.createElement("br"),link);
+    box.appendChild(card);
+  });
+}
+
+function searchGlobalJobs(){
+  const keyword=document.getElementById("globalKeyword").value.trim();
+  const location=document.getElementById("globalLocation").value.trim()||"Worldwide";
+  if(!keyword){alert("Please enter a job title or occupation.");return;}
+  const q=keyword+" "+location;
+  const links=[
+    ["Indeed international search","https://www.indeed.com/jobs?q="+encodeURIComponent(keyword)+"&l="+encodeURIComponent(location)],
+    ["LinkedIn international jobs","https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(keyword)+"&location="+encodeURIComponent(location)],
+    ["Google — official employer career sites","https://www.google.com/search?q="+encodeURIComponent(q+" careers official employer")],
+    ["Cruise ship careers","https://www.google.com/search?q="+encodeURIComponent(keyword+" cruise ship jobs official careers")]
+  ];
+  const box=document.getElementById("globalJobResults");
+  box.replaceChildren();
+  links.forEach(item=>{
+    const card=document.createElement("div");
+    card.className="job-card";
+    const title=document.createElement("strong");
+    title.textContent=item[0];
+    const link=document.createElement("a");
+    link.className="btn";
+    link.href=item[1];
+    link.target="_blank";
+    link.rel="noopener noreferrer";
+    link.textContent="Open search";
     card.append(title,document.createElement("br"),link);
     box.appendChild(card);
   });
