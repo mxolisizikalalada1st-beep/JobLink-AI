@@ -325,14 +325,15 @@ function searchJobs(){
   const keyword=document.getElementById("jobKeyword").value.trim();
   const location=document.getElementById("jobLocation").value.trim();
   if(!keyword){alert("Please enter a job title or keyword.");return;}
-  const q=encodeURIComponent(keyword+" "+location);
+  const searchText=keyword+" "+location;
+  const q=encodeURIComponent(searchText);
   const links=[
-    ["Indeed South Africa","https://za.indeed.com/jobs?q="+encodeURIComponent(keyword)+"&l="+encodeURIComponent(location)],
-    ["PNet","https://www.google.com/search?q="+q+"+site%3Apnet.co.za"],
-    ["Careers24","https://www.google.com/search?q="+q+"+site%3Acareers24.com"],
+    ["Indeed South Africa — search listings","https://za.indeed.com/jobs?q="+encodeURIComponent(keyword)+"&l="+encodeURIComponent(location)],
+    ["Indeed listings via Google","https://www.google.com/search?q="+encodeURIComponent(searchText+" site:za.indeed.com")],
+    ["PNet listings","https://www.google.com/search?q="+encodeURIComponent(searchText+" site:pnet.co.za/jobs")],
+    ["Careers24 listings","https://www.google.com/search?q="+encodeURIComponent(searchText+" site:careers24.com/jobs")],
     ["LinkedIn Jobs","https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(keyword)+"&location="+encodeURIComponent(location)],
-    ["Government Jobs","https://www.google.com/search?q="+q+"+South+Africa+government+vacancies"],
-    ["Department of Labour","https://www.google.com/search?q=South+Africa+Department+of+Employment+and+Labour+vacancies"]
+    ["South African government vacancies","https://www.google.com/search?q="+encodeURIComponent(searchText+" South Africa government vacancies official")]
   ];
   const box=document.getElementById("jobResults");
   box.replaceChildren();
@@ -358,10 +359,10 @@ function searchGlobalJobs(){
   if(!keyword){alert("Please enter a job title or occupation.");return;}
   const q=keyword+" "+location;
   const links=[
-    ["Google — international job vacancies","https://www.google.com/search?q="+encodeURIComponent(keyword+" job vacancies "+location+" apply online -phone -telephone -contact number")],
-    ["LinkedIn international jobs","https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(keyword)+"&location="+encodeURIComponent(location)],
-    ["Google — official employer career sites","https://www.google.com/search?q="+encodeURIComponent(q+" careers official employer")],
-    ["Cruise ship careers","https://www.google.com/search?q="+encodeURIComponent(keyword+" cruise ship jobs official careers")]
+    ["International job vacancies","https://www.google.com/search?q="+encodeURIComponent(q+" job vacancies apply online")],
+    ["LinkedIn Jobs — selected destination","https://www.linkedin.com/jobs/search/?keywords="+encodeURIComponent(keyword)+"&location="+encodeURIComponent(location)],
+    ["Official employer career websites","https://www.google.com/search?q="+encodeURIComponent(q+" careers jobs official employer website")],
+    ["Cruise ship careers — official employers","https://www.google.com/search?q="+encodeURIComponent(keyword+" cruise ship careers official employer vacancies")]
   ];
   const box=document.getElementById("globalJobResults");
   box.replaceChildren();
