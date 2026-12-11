@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mxolisizikalalada1st-beep.github.io/JobLink-AI/sitemap.xml
