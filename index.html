@@ -487,6 +487,8 @@ function printDocument(id){
     return;
   }
   const safeText=el.textContent.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const isFormattedCV=el.dataset.printHtml==="true";
+  const printContent=isFormattedCV?el.innerHTML:"<pre>"+safeText+"</pre>";
   printWindow.document.open();
   printWindow.document.write(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -497,11 +499,15 @@ function printDocument(id){
 button{border:0;border-radius:8px;padding:12px 18px;background:#155eef;color:white;font-size:16px}
 .document{max-width:800px;margin:auto;background:white;padding:38px;box-shadow:0 2px 12px #0002}
 pre{font:11pt/1.5 Arial,Helvetica,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.document h1{font-size:23pt;color:#1746a2;margin:0 0 5px;border-bottom:2px solid #1746a2;padding-bottom:8px}
+.document h2{font-size:12pt;color:#1746a2;margin:18px 0 6px;border-bottom:1px solid #cbd5e1;padding-bottom:3px}
+.document h3{font-size:11pt;color:#1746a2;margin:12px 0 4px}
+.document p{margin:5px 0}.document ul{margin:5px 0 10px;padding-left:22px}.document li{margin:3px 0}
 @page{size:A4;margin:16mm}
 @media print{body{padding:0;background:white}.toolbar{display:none}.document{max-width:none;padding:0;box-shadow:none}}
 </style></head><body>
 <div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button><button onclick="window.close()">Close</button></div>
-<main class="document"><pre>${safeText}</pre></main>
+<main class="document">${printContent}</main>
 </body></html>`);
   printWindow.document.close();
   printWindow.focus();
@@ -749,6 +755,28 @@ cvFieldIds.forEach(id => {
 </section>
 
 <script>
+function renderCVMarkdown(markdown) {
+  const escapeHTML = value => value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const inline = value => escapeHTML(value).replace(/\\*\\*(.+?)\\*\\*/g,"<strong>$1</strong>").replace(/\\*(.+?)\\*/g,"<em>$1</em>");
+  const lines = markdown.split(/\\r?\\n/);
+  let html="", paragraph=[], listOpen=false;
+  const closeList=()=>{if(listOpen){html+="</ul>";listOpen=false;}};
+  const flushParagraph=()=>{if(paragraph.length){html+="<p>"+inline(paragraph.join(" "))+"</p>";paragraph=[];}};
+  for(const raw of lines){
+    const line=raw.trim();
+    if(!line){flushParagraph();closeList();continue;}
+    if(/^[-*_]{3,}$/.test(line)){flushParagraph();closeList();continue;}
+    const heading=line.match(/^(#{1,3})\\s+(.+)$/);
+    if(heading){flushParagraph();closeList();const level=heading[1].length;html+="<h"+level+">"+inline(heading[2].replace(/^\\*\\*(.*)\\*\\*$/,"$1"))+"</h"+level+">";continue;}
+    const bullet=line.match(/^[-*+]\\s+(.+)$/);
+    if(bullet){flushParagraph();if(!listOpen){html+="<ul>";listOpen=true;}html+="<li>"+inline(bullet[1])+"</li>";continue;}
+    const numbered=line.match(/^\\d+\\.\\s+(.+)$/);
+    if(numbered){flushParagraph();closeList();html+="<p>"+inline(numbered[1])+"</p>";continue;}
+    closeList();paragraph.push(line);
+  }
+  flushParagraph();closeList();return html;
+}
+
 (function () {
   const form = document.getElementById("premiumCVForm");
   if (!form) return;
@@ -789,12 +817,26 @@ cvFieldIds.forEach(id => {
         throw new Error("The AI returned no CV text.");
       }
 
+      const tipsMatch = cvText.match(/^#{1,4}\\s*\\*{0,2}\\s*(?:💡\\s*)?JobLink AI Professional Tips\\b[^\\n]*\\n?/im);
+      let cvOnly = tipsMatch ? cvText.slice(0, tipsMatch.index) : cvText;
+      const tipsText = tipsMatch ? cvText.slice(tipsMatch.index + tipsMatch[0].length) : "";
+      const firstCVHeading = cvOnly.search(/^#\\s+\\*{0,2}[^#\\n]+/m);
+      if (firstCVHeading > 0) cvOnly = cvOnly.slice(firstCVHeading);
+      cvOnly = cvOnly.replace(/^\\s*\*{3,}\\s*$/gm, "").trim();
+
       const output = document.createElement("div");
       output.id = "premiumCVOutput";
-      output.textContent = cvText;
+      output.dataset.printHtml = "true";
+      output.className = "premium-cv-preview";
+      output.innerHTML = renderCVMarkdown(cvOnly);
+      const tipsBox = document.createElement("div");
+      tipsBox.id = "premiumCVTips";
+      tipsBox.className = "result";
+      if (tipsText.trim()) tipsBox.innerHTML = "<h3>💡 JobLink AI Professional Tips</h3>" + renderCVMarkdown(tipsText);
       resultBox.replaceChildren(output);
+      if (tipsText.trim()) resultBox.appendChild(tipsBox);
       document.getElementById("premiumCVActions").hidden = false;
-      status.textContent = data.message || "Your Premium CV has been generated!";
+      status.textContent = "Your CV is ready. The professional tips remain on the page and are not included in the PDF.";
     } catch (error) {
       status.textContent = "Sorry, we couldn't generate your CV: " + error.message;
     } finally {
