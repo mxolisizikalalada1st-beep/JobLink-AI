@@ -757,8 +757,8 @@ cvFieldIds.forEach(id => {
 <script>
 function renderCVMarkdown(markdown) {
   const escapeHTML = value => value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const inline = value => escapeHTML(value).replace(/\\*\\*(.+?)\\*\\*/g,"<strong>$1</strong>").replace(/\\*(.+?)\\*/g,"<em>$1</em>");
-  const lines = markdown.split(/\\r?\\n/);
+  const inline = value => escapeHTML(value).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\*(.+?)\*/g,"<em>$1</em>");
+  const lines = markdown.split(/\r?\n/);
   let html="", paragraph=[], listOpen=false;
   const closeList=()=>{if(listOpen){html+="</ul>";listOpen=false;}};
   const flushParagraph=()=>{if(paragraph.length){html+="<p>"+inline(paragraph.join(" "))+"</p>";paragraph=[];}};
@@ -766,11 +766,11 @@ function renderCVMarkdown(markdown) {
     const line=raw.trim();
     if(!line){flushParagraph();closeList();continue;}
     if(/^[-*_]{3,}$/.test(line)){flushParagraph();closeList();continue;}
-    const heading=line.match(/^(#{1,3})\\s+(.+)$/);
-    if(heading){flushParagraph();closeList();const level=heading[1].length;html+="<h"+level+">"+inline(heading[2].replace(/^\\*\\*(.*)\\*\\*$/,"$1"))+"</h"+level+">";continue;}
-    const bullet=line.match(/^[-*+]\\s+(.+)$/);
+    const heading=line.match(/^(#{1,3})\s+(.+)$/);
+    if(heading){flushParagraph();closeList();const level=heading[1].length;html+="<h"+level+">"+inline(heading[2].replace(/^\*\*(.*)\*\*$/,"$1"))+"</h"+level+">";continue;}
+    const bullet=line.match(/^[-*+]\s+(.+)$/);
     if(bullet){flushParagraph();if(!listOpen){html+="<ul>";listOpen=true;}html+="<li>"+inline(bullet[1])+"</li>";continue;}
-    const numbered=line.match(/^\\d+\\.\\s+(.+)$/);
+    const numbered=line.match(/^\d+\.\s+(.+)$/);
     if(numbered){flushParagraph();closeList();html+="<p>"+inline(numbered[1])+"</p>";continue;}
     closeList();paragraph.push(line);
   }
@@ -817,12 +817,12 @@ function renderCVMarkdown(markdown) {
         throw new Error("The AI returned no CV text.");
       }
 
-      const tipsMatch = cvText.match(/^#{1,4}\\s*\\*{0,2}\\s*(?:💡\\s*)?JobLink AI Professional Tips\\b[^\\n]*\\n?/im);
+      const tipsMatch = cvText.match(/^#{1,4}\s*\*{0,2}\s*(?:💡\s*)?JobLink AI Professional Tips\b[^\n]*\n?/im);
       let cvOnly = tipsMatch ? cvText.slice(0, tipsMatch.index) : cvText;
       const tipsText = tipsMatch ? cvText.slice(tipsMatch.index + tipsMatch[0].length) : "";
-      const firstCVHeading = cvOnly.search(/^#\\s+\\*{0,2}[^#\\n]+/m);
+      const firstCVHeading = cvOnly.search(/^#\s+\*{0,2}[^#\n]+/m);
       if (firstCVHeading > 0) cvOnly = cvOnly.slice(firstCVHeading);
-      cvOnly = cvOnly.replace(/^\\s*\*{3,}\\s*$/gm, "").trim();
+      cvOnly = cvOnly.replace(/^\s*\*{3,}\s*$/gm, "").trim();
 
       const output = document.createElement("div");
       output.id = "premiumCVOutput";
